@@ -1,0 +1,18 @@
+{ "rules": { "shops": { "main": {
+  "users": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
+  "products": {
+    ".read": "auth != null && root.child('shops/main/users/'+auth.uid).exists()",
+    "$id": {
+      ".write": "root.child('shops/main/users/'+auth.uid+'/role').val() === 'owner'",
+      "stock": { ".write": "root.child('shops/main/users/'+auth.uid).exists()", ".validate": "newData.isNumber() && newData.val() >= 0" }
+    }
+  },
+  "sales": {
+    ".read": "root.child('shops/main/users/'+auth.uid+'/role').val() === 'owner'",
+    "$id": { ".write": "!data.exists() && root.child('shops/main/users/'+auth.uid).exists()" }
+  },
+  "expenses": {
+    ".read": "root.child('shops/main/users/'+auth.uid+'/role').val() === 'owner'",
+    ".write": "root.child('shops/main/users/'+auth.uid+'/role').val() === 'owner'"
+  }
+}}}}
